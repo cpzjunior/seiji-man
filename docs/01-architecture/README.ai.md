@@ -1,0 +1,7 @@
+Seiji-Man keeps all rules in `Core/`, pure C# with System.Numerics and no MonoGame reference; Scenes, Rendering, Input, Audio, UI, Localization and Settings may depend on Core, never the reverse. Input devices implement `IPlayerController` and return a `RunCommand`; `StageRun.Update(dt, command)` applies the rules and publishes readonly record struct events (`Core/Events/RunEvents.cs`) on an `EventBus`; `RunScene` subscribes in `Enter`, disposes in `Exit`, and turns events into sounds, particles and banners. `IRunView` is the read-only view used by the bot.
+
+Patterns: composition root in `SeijiManGame.LoadContent`; scene state machine with deferred switch (`SceneManager`); observer (`EventBus`); strategy (controllers); command (`RunCommand`); data catalogs (`StageCatalog`, `ChaserCatalog`, `ShopCatalog`); immutable `RunRules` changed with `with` by stages and by `QuickPlaySettings.ToRules`.
+
+Coordinates: cells 32x16; arena pixels 1280x640 (40 per cell); virtual screen 1280x720 with an 80-pixel HUD (`ArenaLayout` converts); window with letterboxing (`Renderer`). Cell (3,2) is centered at arena (140,100), screen (140,180).
+
+Randomness is seeded per run: one generator for cash bags, one for chaser mistakes, so runs are repeatable in tests and simulations. Drawing helpers: `Pen` gives characters a local coordinate system with scale, opacity and tint; `PoliticianArt`, `ChaserArt`, `PickupArt` and `MazeArt` draw with primitives.

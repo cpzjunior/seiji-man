@@ -1,0 +1,185 @@
+using System;
+using Microsoft.Xna.Framework;
+using SeijiMan.Audio;
+using SeijiMan.Core.Shop;
+using SeijiMan.Core.Stages;
+using SeijiMan.Input;
+using SeijiMan.Localization;
+using SeijiMan.Rendering;
+using SeijiMan.Settings;
+
+namespace SeijiMan.Scenes;
+
+/// <summary>
+/// Everything a scene may use, created once in <see cref="SeijiManGame"/> (the composition root).
+/// Scenes receive this object instead of reaching for globals, which keeps dependencies visible.
+/// Methods that change settings also apply and save them, so scenes stay simple.
+/// </summary>
+public sealed class GameServices
+{
+    private readonly SeijiManGame _game;
+    private readonly JsonFileStore<GameSettings> _settingsStore;
+    private readonly JsonFileStore<CareerProgress> _careerStore;
+    private readonly JsonFileStore<ShopProgress> _shopStore;
+
+    /// <summary>Wires the services together.</summary>
+    /// <param name="game">The MonoGame game (window, fullscreen, exit).</param>
+    /// <param name="settings">Loaded settings.</param>
+    /// <param name="settingsStore">Persists the settings.</param>
+    /// <param name="career">Loaded career progress.</param>
+    /// <param name="careerStore">Persists the career progress.</param>
+    /// <param name="shop">Loaded wallet and wardrobe.</param>
+    /// <param name="shopStore">Persists the wallet and wardrobe.</param>
+    /// <param name="localizer">Translations.</param>
+    /// <param name="audio">Sound effects.</param>
+    /// <param name="music">Menu music.</param>
+    /// <param name="renderer">Drawing.</param>
+    /// <param name="input">Input snapshot.</param>
+    /// <param name="scenes">Scene state machine.</param>
+    public GameServices(
+        SeijiManGame game,
+        GameSettings settings,
+        JsonFileStore<GameSettings> settingsStore,
+        CareerProgress career,
+        JsonFileStore<CareerProgress> careerStore,
+        ShopProgress shop,
+        JsonFileStore<ShopProgress> shopStore,
+        Localizer localizer,
+        AudioService audio,
+        MusicService music,
+        Renderer renderer,
+        InputState input,
+        SceneManager scenes)
+    {
+        _game = game;
+        _settingsStore = settingsStore;
+        _careerStore = careerStore;
+        _shopStore = shopStore;
+        Settings = settings;
+        Career = career;
+        Shop = shop;
+        Localizer = localizer;
+        Audio = audio;
+        Music = music;
+        Renderer = renderer;
+        Input = input;
+        Scenes = scenes;
+        Backdrop = new Backdrop(renderer.Width, renderer.Height);
+    }
+
+    /// <summary>Player preferences.</summary>
+    public GameSettings Settings { get; }
+
+    /// <summary>Career progress: stars and records per stage.</summary>
+    public CareerProgress Career { get; private set; }
+
+    /// <summary>Favors and cosmetics.</summary>
+    public ShopProgress Shop { get; }
+
+    /// <summary>Translations.</summary>
+    public Localizer Localizer { get; }
+
+    /// <summary>Sound effects.</summary>
+    public AudioService Audio { get; }
+
+    /// <summary>Menu music.</summary>
+    public MusicService Music { get; }
+
+    /// <summary>Drawing.</summary>
+    public Renderer Renderer { get; }
+
+    /// <summary>Input snapshot.</summary>
+    public InputState Input { get; }
+
+    /// <summary>Scene state machine.</summary>
+    public SceneManager Scenes { get; }
+
+    /// <summary>Animated background shared by the menus, so it doesn't restart between screens.</summary>
+    public Backdrop Backdrop { get; }
+
+    /// <summary>What Seiji-Man wears.</summary>
+    public Outfit PlayerLook => Shop.Look;
+
+    /// <summary>A random seed for a new run.</summary>
+    public static int NewSeed() => Random.Shared.Next();
+
+    /// <summary>Changes the language and saves it.</summary>
+    /// <param name="languageCode">Culture code.</param>
+    public void SetLanguage(string languageCode)
+    {
+        Settings.Language = languageCode;
+        Localizer.SetLanguage(languageCode);
+        SaveSettings();
+    }
+
+    /// <summary>Changes the three volumes, applies and saves them.</summary>
+    /// <param name="master">Overall volume.</param>
+    /// <param name="music">Music volume.</param>
+    /// <param name="sfx">Effects volume.</param>
+    public void SetVolumes(int master, int music, int sfx)
+    {
+        Settings.MasterVolume = Math.Clamp(master, 0, GameSettings.MaxVolume);
+        Settings.MusicVolume = Math.Clamp(music, 0, GameSettings.MaxVolume);
+        Settings.SfxVolume = Math.Clamp(sfx, 0, GameSettings.MaxVolume);
+        Audio.ApplySettings(Settings);
+        Music.ApplySettings(Settings);
+        SaveSettings();
+    }
+
+    /// <summary>Changes the control scheme and saves it.</summary>
+    /// <param name="scheme">New device.</param>
+    public void SetControl(ControlScheme scheme)
+    {
+        Settings.Control = scheme;
+        SaveSettings();
+    }
+
+    /// <summary>Changes the theme, applies and saves it.</summary>
+    /// <param name="theme">New theme.</param>
+    public void SetTheme(ThemeId theme)
+    {
+        Settings.Theme = theme;
+        Renderer.Theme = ThemeCatalog.Get(theme);
+        SaveSettings();
+    }
+
+    /// <summary>Turns motion effects on or off and saves it.</summary>
+    /// <param name="enabled">True to enable screen shake and particles.</param>
+    public void SetVisualEffects(bool enabled)
+    {
+        Settings.VisualEffects = enabled;
+        SaveSettings();
+    }
+
+    /// <summary>Switches between window and fullscreen and saves it.</summary>
+    /// <param name="fullscreen">True for fullscreen.</param>
+    public void SetFullscreen(bool fullscreen)
+    {
+        Settings.Fullscreen = fullscreen;
+        _game.SetFullscreen(fullscreen);
+        SaveSettings();
+    }
+
+    /// <summary>Saves the current settings (used after editing the quick play options).</summary>
+    public void SaveSettings() => _settingsStore.Save(Settings);
+
+    /// <summary>Saves the career progress.</summary>
+    public void SaveCareer() => _careerStore.Save(Career);
+
+    /// <summary>Saves the wallet and wardrobe.</summary>
+    public void SaveShop() => _shopStore.Save(Shop);
+
+    /// <summary>Erases the career progress (stars and records). Favors and cosmetics are kept.</summary>
+    public void ResetCareer()
+    {
+        Career = new CareerProgress();
+        SaveCareer();
+    }
+
+    /// <summary>Shows or hides the mouse cursor.</summary>
+    /// <param name="visible">True to show it.</param>
+    public void SetMouseVisible(bool visible) => _game.IsMouseVisible = visible;
+
+    /// <summary>Closes the game.</summary>
+    public void Quit() => _game.Exit();
+}
