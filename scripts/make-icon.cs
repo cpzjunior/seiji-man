@@ -48,27 +48,53 @@ internal static class Icon
         canvas.Line(new Vector2(0.62f, 0.58f), new Vector2(0.5f, 0.86f), 0.06f, Rgb(40, 62, 124));
         canvas.Line(new Vector2(0.5f, 0.64f), new Vector2(0.5f, 0.82f), 0.06f, Rgb(214, 44, 52));
 
-        // Head: ears, slicked hair and face.
-        var hair = Rgb(44, 32, 30);
-        var skin = Rgb(238, 190, 150);
-        canvas.Circle(new Vector2(0.28f, 0.4f), 0.055f, Rgb(214, 162, 122));
-        canvas.Circle(new Vector2(0.72f, 0.4f), 0.055f, Rgb(214, 162, 122));
-        canvas.Circle(new Vector2(0.5f, 0.34f), 0.225f, hair);
-        canvas.Circle(new Vector2(0.5f, 0.41f), 0.2f, skin);
-        canvas.RoundedRect(0.31f, 0.15f, 0.69f, 0.28f, 0.06f, hair);
-        canvas.Line(new Vector2(0.41f, 0.17f), new Vector2(0.6f, 0.23f), 0.02f, Rgb(120, 100, 92));
-
-        // Eyes looking at the money, raised eyebrows and the official smile.
-        foreach (var x in new[] { 0.42f, 0.58f })
+        // Head: ears, quiff and face, each with a dark outline. Outlines go first, so they only
+        // show at the edges.
+        var ink = Rgb(28, 24, 34);
+        var hair = Rgb(58, 38, 34);
+        var skin = Rgb(244, 196, 156);
+        var lip = Rgb(112, 36, 44);
+        foreach (var (grow, isOutline) in new[] { (0.022f, true), (0f, false) })
         {
-            canvas.Circle(new Vector2(x, 0.38f), 0.05f, Rgb(255, 255, 255));
-            canvas.Circle(new Vector2(x + 0.012f, 0.395f), 0.026f, Rgb(24, 20, 26));
+            canvas.Circle(new Vector2(0.29f, 0.41f), 0.05f + grow, isOutline ? ink : Rgb(218, 158, 118));
+            canvas.Circle(new Vector2(0.71f, 0.41f), 0.05f + grow, isOutline ? ink : Rgb(218, 158, 118));
         }
 
-        canvas.Line(new Vector2(0.36f, 0.3f), new Vector2(0.46f, 0.325f), 0.028f, hair);
-        canvas.Line(new Vector2(0.54f, 0.31f), new Vector2(0.64f, 0.29f), 0.028f, hair);
-        canvas.RoundedRect(0.4f, 0.47f, 0.6f, 0.55f, 0.03f, Rgb(120, 40, 44));
-        canvas.RoundedRect(0.415f, 0.48f, 0.585f, 0.53f, 0.02f, Rgb(255, 255, 255));
+        foreach (var (grow, color) in new[] { (0.022f, ink), (0f, hair) })
+        {
+            canvas.Circle(new Vector2(0.5f, 0.34f), 0.2f + grow, color);
+            canvas.Circle(new Vector2(0.39f, 0.2f), 0.07f + grow, color);
+            canvas.Circle(new Vector2(0.49f, 0.18f), 0.085f + grow, color);
+            canvas.Circle(new Vector2(0.6f, 0.175f), 0.08f + grow, color);
+        }
+
+        canvas.Circle(new Vector2(0.5f, 0.44f), 0.195f, ink);
+        canvas.Circle(new Vector2(0.5f, 0.44f), 0.175f, skin);
+        canvas.Circle(new Vector2(0.5f, 0.4f), 0.165f, skin);
+        canvas.Line(new Vector2(0.4f, 0.19f), new Vector2(0.52f, 0.15f), 0.022f, Rgb(132, 96, 78));
+        canvas.Line(new Vector2(0.52f, 0.15f), new Vector2(0.63f, 0.155f), 0.022f, Rgb(132, 96, 78));
+
+        // The official smile: full circles, with skin over their upper half.
+        canvas.Circle(new Vector2(0.5f, 0.47f), 0.125f, lip);
+        canvas.Circle(new Vector2(0.5f, 0.47f), 0.103f, Rgb(176, 58, 66));
+        canvas.RoundedRect(0.37f, 0.33f, 0.63f, 0.455f, 0.02f, skin);
+        canvas.RoundedRect(0.375f, 0.452f, 0.625f, 0.475f, 0.01f, lip);
+        canvas.RoundedRect(0.402f, 0.475f, 0.598f, 0.525f, 0.008f, Rgb(255, 255, 255));
+        canvas.RoundedRect(0.53f, 0.475f, 0.567f, 0.525f, 0.004f, Rgb(250, 204, 82));
+
+        // Half-closed eyes, one eyebrow up, and the nose.
+        foreach (var x in new[] { 0.425f, 0.575f })
+        {
+            canvas.Circle(new Vector2(x, 0.375f), 0.056f, Rgb(255, 255, 255));
+            canvas.Circle(new Vector2(x + 0.008f, 0.385f), 0.03f, ink);
+            canvas.RoundedRect(x - 0.06f, 0.31f, x + 0.06f, 0.35f, 0.01f, skin);
+        }
+
+        canvas.Line(new Vector2(0.37f, 0.312f), new Vector2(0.455f, 0.318f), 0.03f, hair);
+        canvas.Line(new Vector2(0.54f, 0.3f), new Vector2(0.585f, 0.275f), 0.03f, hair);
+        canvas.Line(new Vector2(0.585f, 0.275f), new Vector2(0.635f, 0.3f), 0.03f, hair);
+        canvas.Circle(new Vector2(0.5f, 0.425f), 0.042f, Rgb(192, 124, 88));
+        canvas.Circle(new Vector2(0.5f, 0.415f), 0.038f, Rgb(252, 212, 178));
 
         // Coins.
         foreach (var (x, y) in new[] { (0.24f, 0.8f), (0.76f, 0.8f), (0.36f, 0.85f), (0.64f, 0.85f), (0.5f, 0.88f) })
