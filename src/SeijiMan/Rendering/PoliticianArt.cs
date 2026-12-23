@@ -7,7 +7,7 @@ namespace SeijiMan.Rendering;
 
 /// <summary>
 /// Draws Seiji-Man with rectangles and circles: a round little man in a suit, with a proud quiff,
-/// half-closed eyes, a grin with a gold tooth and a briefcase that never quite closes. He turns
+/// a wide grin with a gold tooth and a briefcase that never quite closes. He turns
 /// with his direction: front view going down, side view going left or right, and his back going
 /// up. The shop previews reuse the same code at a bigger scale, so what the player buys is
 /// exactly what runs through the maze.
@@ -289,28 +289,24 @@ public static class PoliticianArt
 
         DrawSmile(pen, x * 0.75f);
 
-        // Half-closed eyes: he has heard that question before.
+        // Plain round eyes, like everybody else's. No nose: at this size it looks like a pimple.
         for (var eye = -1; eye <= 1; eye += 2)
         {
-            var eyeX = x * 0.15f + eye * 3f;
-            pen.Circle(eyeX, -9.4f, 2.4f, Color.White);
-            pen.Circle(eyeX + turn * 0.9f, -9f + lookDown * 0.5f, 1.25f, Ink);
-            pen.Circle(eyeX + turn * 0.9f + 0.4f, -9.4f + lookDown * 0.5f, 0.4f, Color.White);
-            pen.Rect(eyeX - 2.5f, -12f, 5f, 1.7f, Skin);
-            pen.Rect(eyeX - 2.4f, -10.5f, 4.8f, 0.7f, SkinShade);
+            var eyeX = x * 0.6f + eye * 2.9f;
+            pen.Circle(eyeX, -9f, 2.2f, Color.White);
+            pen.Circle(eyeX + turn * 0.9f, -9f + lookDown * 0.6f, 1.15f, Ink);
         }
 
         // One eyebrow flat, the other one up to something.
-        var brow = x * 0.15f;
+        var brow = x * 0.6f;
         pen.Line(brow - 5f, -12.2f, brow - 1.4f, -12f, 1.3f, Hair);
         pen.Line(brow + 1.4f, -13f, brow + 3.2f, -14f, 1.3f, Hair);
         pen.Line(brow + 3f, -14f, brow + 5.2f, -13f, 1.3f, Hair);
 
 
-        DrawNose(pen, turn);
-        pen.Shift(x * 0.15f, 0f);
+        pen.Shift(x * 0.6f, 0f);
         DrawFaceItem(pen, look.Face);
-        pen.Shift(x * -0.15f, 0f);
+        pen.Shift(x * -0.6f, 0f);
         DrawHat(pen, look.Hat);
     }
 
@@ -322,7 +318,6 @@ public static class PoliticianArt
     {
         const float top = -5.6f;
         var lip = new Color(112, 36, 44);
-        var crease = new Color(176, 112, 82);
 
         // Full circles first; the skin over their upper half leaves the half circle.
         pen.Circle(x, top, 5.1f, lip);
@@ -330,31 +325,9 @@ public static class PoliticianArt
         pen.Rect(x - 5.3f, top - 5.3f, 10.6f, 4.6f, Skin);
         pen.Rect(x - 5.1f, top - 0.7f, 10.2f, 0.9f, lip);
 
-        // Upper teeth, one of them of gold, and cheeks pushed up by the corners of the mouth.
+        // Upper teeth, one of them of gold.
         pen.Rect(x - 4f, top + 0.2f, 8f, 2.1f, Color.White);
         pen.Rect(x + 1.2f, top + 0.2f, 1.5f, 2.1f, Gold);
-        pen.Line(x - 5f, top + 0.1f, x - 5.7f, top - 1.2f, 0.8f, crease);
-        pen.Line(x + 5f, top + 0.1f, x + 5.7f, top - 1.2f, 0.8f, crease);
-    }
-
-    /// <summary>A small button from the front; in side view it sticks out of the face.</summary>
-    private static void DrawNose(Pen pen, float turn)
-    {
-        var light = new Color(252, 212, 178);
-        if (turn == 0f)
-        {
-            pen.Circle(0f, -7.6f, 2f, new Color(192, 124, 88));
-            pen.Circle(0f, -8.1f, 1.8f, light);
-            return;
-        }
-
-        var x = turn * 8.2f;
-        pen.Circle(x, -7.2f, 1.8f + Outline, Ink);
-        pen.Circle(x, -7.2f, 1.8f, SkinShade);
-        pen.Circle(x - turn * 0.3f, -7.5f, 1.5f, light);
-
-        // Joins the nose to the face, over the outline of the head.
-        pen.Rect(MathF.Min(x, x - turn * 2.6f), -8.6f, 2.6f, 2.3f, Skin);
     }
 
     private static void DrawHeadFromBehind(Pen pen, Outfit look)

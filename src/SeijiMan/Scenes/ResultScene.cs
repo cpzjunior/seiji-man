@@ -89,8 +89,7 @@ public sealed class ResultScene : Scene
 
         DrawNewspaper(renderer);
 
-        ScreenDrawing.DrawStarRow(renderer, new Vector2(640f - StarSpacing, 232f), _starsShown, StageCatalog.StarsPerStage, 20f, StarSpacing);
-        DrawStarLabels(renderer);
+        DrawStars(renderer);
 
         var y = 296f;
         var stats = new[]
@@ -133,15 +132,22 @@ public sealed class ResultScene : Scene
         renderer.DrawWrapped(renderer.UiFont, body, 640f, 114f, 880f, ink, 0.6f);
     }
 
-    /// <summary>Small labels under the stars: which star is which.</summary>
-    private void DrawStarLabels(Renderer renderer)
+    /// <summary>
+    /// Each star over its own label. Only the earned ones light up, one by one, so a player who
+    /// misses the par time sees the gap in the middle.
+    /// </summary>
+    private void DrawStars(Renderer renderer)
     {
         var labels = new[] { "result.star.clear", "result.star.speedy", "result.star.clean" };
         var earned = new[] { _result.ClearStar, _result.SpeedyStar, _result.CleanRecordStar };
+        var lit = 0;
         for (var i = 0; i < labels.Length; i++)
         {
+            var x = 640f + (i - 1) * StarSpacing;
+            var isLit = earned[i] && lit++ < _starsShown;
+            ScreenDrawing.DrawStar(renderer, new Vector2(x, 232f), 20f, isLit ? renderer.Theme.Accent : renderer.Theme.Line);
             var color = earned[i] ? renderer.Theme.Accent : renderer.Theme.TextDim * 0.7f;
-            renderer.DrawText(renderer.UiFont, Text.Get(labels[i]), new Vector2(640f + (i - 1) * StarSpacing, 259f), color, TextAlign.Center, 0.42f);
+            renderer.DrawText(renderer.UiFont, Text.Get(labels[i]), new Vector2(x, 259f), color, TextAlign.Center, 0.42f);
         }
     }
 

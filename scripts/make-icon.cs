@@ -82,19 +82,16 @@ internal static class Icon
         canvas.RoundedRect(0.402f, 0.475f, 0.598f, 0.525f, 0.008f, Rgb(255, 255, 255));
         canvas.RoundedRect(0.53f, 0.475f, 0.567f, 0.525f, 0.004f, Rgb(250, 204, 82));
 
-        // Half-closed eyes, one eyebrow up, and the nose.
+        // Plain round eyes and one eyebrow up.
         foreach (var x in new[] { 0.425f, 0.575f })
         {
             canvas.Circle(new Vector2(x, 0.375f), 0.056f, Rgb(255, 255, 255));
             canvas.Circle(new Vector2(x + 0.008f, 0.385f), 0.03f, ink);
-            canvas.RoundedRect(x - 0.06f, 0.31f, x + 0.06f, 0.35f, 0.01f, skin);
         }
 
         canvas.Line(new Vector2(0.37f, 0.312f), new Vector2(0.455f, 0.318f), 0.03f, hair);
         canvas.Line(new Vector2(0.54f, 0.3f), new Vector2(0.585f, 0.275f), 0.03f, hair);
         canvas.Line(new Vector2(0.585f, 0.275f), new Vector2(0.635f, 0.3f), 0.03f, hair);
-        canvas.Circle(new Vector2(0.5f, 0.425f), 0.042f, Rgb(192, 124, 88));
-        canvas.Circle(new Vector2(0.5f, 0.415f), 0.038f, Rgb(252, 212, 178));
 
         // Coins.
         foreach (var (x, y) in new[] { (0.24f, 0.8f), (0.76f, 0.8f), (0.36f, 0.85f), (0.64f, 0.85f), (0.5f, 0.88f) })
