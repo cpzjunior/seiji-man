@@ -49,6 +49,21 @@ Taken with the game's own F2 key while the simulation bot was playing.
 | ![Customs, with conveyor belts](docs/media/images/customs.png) | ![Public Archive in the dark](docs/media/images/archive.png) |
 | ![The Palace](docs/media/images/palace.png) | ![Result screen](docs/media/images/result.png) |
 
+## Videos
+
+> **Note:** the videos have no sound. MonoGame does not expose the mixed audio output, so the
+> game's recorder (F3) captures only the picture.
+
+Click an image to open the video.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261222-212021.mp4"><img src="docs/media/images/video-city-hall.png" alt="Quick play: City Hall, evidence destroyed under immunity (0:43)"></a><br><sub>▶ Quick play: City Hall, evidence destroyed under immunity (0:43)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261222-212123.mp4"><img src="docs/media/images/video-council.png" alt="Career: the Council, with an arrest and a habeas corpus (0:27)"></a><br><sub>▶ Career: the Council, with an arrest and a habeas corpus (0:27)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261222-212205.mp4"><img src="docs/media/images/video-public-works.png" alt="Career: Public Works, all three folders destroyed (0:58)"></a><br><sub>▶ Career: Public Works, all three folders destroyed (0:58)</sub></td>
+</tr>
+</table>
+
 ## Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)

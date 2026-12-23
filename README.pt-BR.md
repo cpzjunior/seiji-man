@@ -53,6 +53,21 @@ Feitas com a tecla F2 do próprio jogo, enquanto o bot da simulação jogava.
 | ![Alfândega, com esteiras](docs/media/images/customs.png) | ![Arquivo Público no escuro](docs/media/images/archive.png) |
 | ![O Palácio](docs/media/images/palace.png) | ![Tela de resultado](docs/media/images/result.png) |
 
+## Vídeos
+
+> **Observação:** os vídeos não têm som. O MonoGame não expõe o áudio mixado, então o gravador do
+> jogo (F3) captura apenas a imagem.
+
+Clique em uma imagem para abrir o vídeo.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261222-212021.mp4"><img src="docs/media/images/video-city-hall.png" alt="Jogo rápido: Prefeitura, prova apagada com imunidade (0:43)"></a><br><sub>▶ Jogo rápido: Prefeitura, prova apagada com imunidade (0:43)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261222-212123.mp4"><img src="docs/media/images/video-council.png" alt="Carreira: a Câmara, com uma prisão e um habeas corpus (0:27)"></a><br><sub>▶ Carreira: a Câmara, com uma prisão e um habeas corpus (0:27)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261222-212205.mp4"><img src="docs/media/images/video-public-works.png" alt="Carreira: Obras Públicas, as três provas apagadas (0:58)"></a><br><sub>▶ Carreira: Obras Públicas, as três provas apagadas (0:58)</sub></td>
+</tr>
+</table>
+
 ## Requisitos
 
 - [SDK do .NET 10](https://dotnet.microsoft.com/download)

@@ -22,6 +22,7 @@ It implements the concept "Seiji-Man: Public Money Dash": https://github.com/cpz
 * Debug builds: F9 clears the stage, F10 arrests. F2 saves a PNG, F3 records an MP4 with ffmpeg (all builds).
 * Saves: `settings.json`, `career.json`, `shop.json` in the application data folder `SeijiMan`, sanitized on load.
 * Images in `docs/media/images/` were captured with F2 while the simulation bot played; UI in English.
+* Videos in `docs/media/videos/` (MP4, H.264, 1280x720, 60 fps, silent, recorded with F3 by a person in a Debug build, so the F9/F10 hint shows; UI in English): video-20261222-212021 (quick play, City Hall, 0:43), video-20261222-212123 (career, Council intro and an arrest, 0:27), video-20261222-212205 (career, Public Works, three folders destroyed, 0:58). Their thumbnails are frames of the videos: `docs/media/images/video-*.png`.
 * Code and comments in English; human docs in en and pt-BR, plus `README.ai.md`. License: MIT.
 
 ## Content Index
