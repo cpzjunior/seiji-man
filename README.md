@@ -1,7 +1,7 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# Seiji-Man
+# Seiji-Man: Public Money Dash
 
 A corrupt politician runs through the mazes of public administration, filling his briefcase with
 tax money while investigators chase him. An arcade maze game and political satire built with
@@ -112,7 +112,7 @@ and **mandatory XML documentation** for every public member.
 
 ## Release
 
-`scripts/publish.ps1` runs the tests and builds a self-contained zip per system in
+`scripts/publish.ps1` runs the tests and builds a self-contained package per system in
 `artifacts/release/<version>/` ([details](docs/03-how-to/README.md#publish-a-release)).
 
 ## Contributing and license

@@ -49,6 +49,9 @@ public sealed class SeijiManGame : Game
     /// <summary>How long a capture message stays on screen, in seconds.</summary>
     private const float ToastSeconds = 2.5f;
 
+    /// <summary>How long the warning about temporary saves stays on screen, in seconds.</summary>
+    private const float WarningSeconds = 10f;
+
     /// <summary>Last part of <see cref="ToastSeconds"/> during which the message fades out.</summary>
     private const float ToastFadeSeconds = 0.5f;
 
@@ -110,14 +113,15 @@ public sealed class SeijiManGame : Game
     /// <summary>Loads settings, translations, sounds and fonts, then shows the first scene.</summary>
     protected override void LoadContent()
     {
+        var saves = SaveFolder.Find();
         var settingsStore = new JsonFileStore<GameSettings>(
-            JsonFileStore<GameSettings>.PathInAppData("settings.json"),
+            saves.PathOf("settings.json"),
             settings => settings.Sanitize(LanguageCatalog.Codes));
         var settings = settingsStore.Load();
 
-        var careerStore = new JsonFileStore<CareerProgress>(JsonFileStore<CareerProgress>.PathInAppData("career.json"), career => career.Sanitize());
+        var careerStore = new JsonFileStore<CareerProgress>(saves.PathOf("career.json"), career => career.Sanitize());
         var career = careerStore.Load();
-        var shopStore = new JsonFileStore<ShopProgress>(JsonFileStore<ShopProgress>.PathInAppData("shop.json"), shop => shop.Sanitize());
+        var shopStore = new JsonFileStore<ShopProgress>(saves.PathOf("shop.json"), shop => shop.Sanitize());
         var shop = shopStore.Load();
 
         var initialLanguage = settings.Language ?? LanguageCatalog.FromCulture(CultureInfo.CurrentUICulture).Code;
@@ -143,6 +147,12 @@ public sealed class SeijiManGame : Game
         _scenes.Switch(settings.Language is null
             ? new LanguageSelectScene(_services)
             : new MainMenuScene(_services));
+
+        if (saves.IsTemporary)
+        {
+            // Long enough to be read: this one is about losing progress.
+            ShowToast(localizer.Get("saves.temporary"), WarningSeconds);
+        }
     }
 
     /// <summary>Releases what LoadContent created.</summary>
@@ -254,12 +264,13 @@ public sealed class SeijiManGame : Game
         }
     }
 
-    /// <summary>Shows a capture message at the bottom of the window for <see cref="ToastSeconds"/>.</summary>
+    /// <summary>Shows a short message at the bottom of the window.</summary>
     /// <param name="message">Already translated text.</param>
-    private void ShowToast(string message)
+    /// <param name="seconds">How long it stays on screen.</param>
+    private void ShowToast(string message, float seconds = ToastSeconds)
     {
         _toastText = message;
-        _toastSeconds = ToastSeconds;
+        _toastSeconds = seconds;
     }
 
     /// <summary>Keeps the back buffer the same size as the window when the player resizes it.</summary>
