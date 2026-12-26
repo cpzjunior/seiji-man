@@ -178,6 +178,7 @@ public class LocalizationTests
     {
         // The menu leaves 24 pixels on each side of a row; the two texts need a gap between them.
         const float room = CareerScene.RowWidth - 2f * 24f - 24f;
+        const float touchRoom = CareerScene.TouchRowWidth - 2f * 24f - 70f;
         foreach (var language in LanguageCatalog.All)
         {
             var text = LoadLocalizer(language.Code);
@@ -186,6 +187,7 @@ public class LocalizationTests
                 var characters = text.Get($"stage.{stage.Id}").Length + text.Format(CareerScene.StarsKey("career.needs", stage.StarsToUnlock), stage.StarsToUnlock).Length;
 
                 Assert.True(characters * UiCharacterWidth * CareerScene.RowTextScale <= room, $"{language.Code}: the row of {stage.Id} is too long.");
+                Assert.True(Table(language.Code)[$"stage.{stage.Id}"].Length * UiCharacterWidth * CareerScene.TouchRowTextScale <= touchRoom, $"{language.Code}: the narrow row of {stage.Id} is too long.");
             }
         }
     }
@@ -231,8 +233,10 @@ public class JsonFileStoreTests : IDisposable
 
     private string FilePath(string name) => Path.Combine(_directory, name);
 
+    private FileSaves Storage() => new(new SaveFolder(_directory, IsTemporary: false));
+
     private JsonFileStore<GameSettings> SettingsStore() =>
-        new(FilePath("settings.json"), settings => settings.Sanitize(LanguageCatalog.Codes));
+        new(Storage(), "settings.json", settings => settings.Sanitize(LanguageCatalog.Codes));
 
     public void Dispose()
     {
@@ -311,13 +315,13 @@ public class JsonFileStoreTests : IDisposable
     [Fact]
     public void Career_and_shop_round_trip()
     {
-        var careerStore = new JsonFileStore<CareerProgress>(FilePath("career.json"), career => career.Sanitize());
+        var careerStore = new JsonFileStore<CareerProgress>(Storage(), "career.json", career => career.Sanitize());
         var career = new CareerProgress();
         career.Record(StageId.CityHall, new RunResult(EndCause.Cleared, 2000, 170, 170, 0, 2, 50f, 75f, 3));
         career.SeenIntros.Add(StageId.CityHall);
         careerStore.Save(career);
 
-        var shopStore = new JsonFileStore<ShopProgress>(FilePath("shop.json"), shop => shop.Sanitize());
+        var shopStore = new JsonFileStore<ShopProgress>(Storage(), "shop.json", shop => shop.Sanitize());
         var shop = new ShopProgress();
         shop.Earn(400);
         shop.Buy(ShopCatalog.Find("Suit.Cream")!);
@@ -382,7 +386,7 @@ public class SaveFolderTests : IDisposable
     public void Without_any_place_saves_are_temporary_but_still_work()
     {
         var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
-        var store = new JsonFileStore<GameSettings>(folder.PathOf("settings.json"));
+        var store = new JsonFileStore<GameSettings>(new FileSaves(folder), "settings.json");
 
         store.Save(new GameSettings { MusicVolume = 10 });
 

@@ -23,6 +23,7 @@ o MonoGame é o framework web, útil, substituível e mantido do lado de fora.
 | `Scenes/` | Uma classe por tela; liga tudo | Tudo |
 | `Rendering/` | Formas primitivas, arte, luz, captura | Core, MonoGame |
 | `Input/` | Dispositivos transformados em comandos | Core, MonoGame |
+| `Platform/` | O que muda entre desktop, navegador e Android | MonoGame |
 | `Audio/` | Sintetizador e reprodução | MonoGame |
 | `UI/`, `Localization/`, `Settings/` | Menus, textos, preferências salvas | Core |
 
@@ -36,7 +37,7 @@ simuladas para balancear o jogo ([capítulo 4](../04-stages-and-shop/README.pt-B
 | Composition root | `SeijiManGame.LoadContent` | Os serviços nascem uma vez, em um lugar legível |
 | Máquina de estados | `SceneManager` | Uma tela ativa; trocas esperam o próximo update |
 | Observer | `Core/Events/EventBus.cs` | A partida diz "uma mala foi pega"; som e partículas reagem |
-| Strategy | `IPlayerController` | Teclado, mouse, controle e bot são intercambiáveis |
+| Strategy | `IPlayerController` | Teclado, mouse, controle, toque e bot são intercambiáveis |
 | Command | `RunCommand` | Os controles pedem; `StageRun` decide |
 | Dados em vez de código | `StageCatalog`, `ChaserCatalog`, `ShopCatalog` | Uma variante nova é um item novo, não um `if` novo |
 
@@ -58,6 +59,25 @@ Listen<BagCollected>(bag =>
 `RunRules` é um record imutável com todos os números do jogo. Uma fase é
 `RunRules.Default with { ImmunitySeconds = 4.5f, ... }`, e o jogo rápido altera o mesmo record outra
 vez. Ninguém muda as regras no meio da partida por acidente.
+
+## Um jogo, várias plataformas
+
+`Platform/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar, se ele roda em uma janela, quais controles existem. As cenas fazem
+perguntas ("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/SeijiMan` | `DesktopPlatform` | Arquivos | — |
+| `src/SeijiMan.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/SeijiMan.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+O toque segue a mesma ideia: `TouchStick` transforma um dedo em direção e não sabe nada de labirintos. O
+centro dele é onde o dedo encosta, então ele funciona tanto como deslize quanto como direcional segurado. As
+regras já guardam o último desejo até a esquina, então o deslize pode terminar bem antes da curva.
 
 ## Sistemas de coordenadas
 

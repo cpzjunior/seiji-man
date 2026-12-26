@@ -1,5 +1,6 @@
 using System;
 using SeijiMan.Core;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using SeijiMan.Core.Controllers;
 using SeijiMan.Rendering;
@@ -18,6 +19,7 @@ public static class PlayerControllerFactory
     {
         ControlScheme.Mouse => new MousePlayerController(input),
         ControlScheme.Gamepad => new GamePadPlayerController(input),
+        ControlScheme.Touch => new TouchPlayerController(input),
         _ => new KeyboardPlayerController(input),
     };
 }
@@ -137,6 +139,32 @@ public sealed class GamePadPlayerController : IPlayerController
     }
 }
 
+/// <summary>
+/// A swipe anywhere chooses where to run, and the wish stays after the finger leaves, as with a key.
+/// A finger that never leaves works as a stick: whoever prefers it does not need another option.
+/// </summary>
+public sealed class TouchPlayerController : IPlayerController
+{
+    private readonly InputState _input;
+
+    /// <summary>Creates the controller.</summary>
+    /// <param name="input">Shared input snapshot.</param>
+    public TouchPlayerController(InputState input)
+    {
+        _input = input;
+    }
+
+    /// <summary>The stick, which is also drawn.</summary>
+    public TouchStick Stick { get; } = new(TouchLayout.IsOnStick);
+
+    /// <inheritdoc />
+    public RunCommand GetCommand(IRunView run, float deltaSeconds)
+    {
+        var push = Stick.Read(_input.Touches);
+        return push == Vector2.Zero ? RunCommand.None : new RunCommand(new NVector2(push.X, push.Y));
+    }
+}
+
 /// <summary>Helpers to describe a control scheme on screen.</summary>
 public static class ControlSchemes
 {
@@ -147,6 +175,7 @@ public static class ControlSchemes
         ControlScheme.Mouse => "control.mouse",
         ControlScheme.Gamepad => "control.gamepad",
         ControlScheme.Keyboard => "control.keyboard",
+        ControlScheme.Touch => "control.touch",
         _ => throw new ArgumentOutOfRangeException(nameof(scheme), scheme, "Unknown control scheme."),
     };
 

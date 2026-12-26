@@ -57,34 +57,41 @@ public sealed class ShopScene : Scene
 
         // The preview: the highlighted item over what he already wears.
         var preview = SelectedItem() is { } item ? ShopCatalog.Wear(Services.PlayerLook, item) : Services.PlayerLook;
-        renderer.FillRect(60f, 120f, 400f, 440f, theme.Panel * 0.6f);
+        renderer.FillRect(IsNarrow ? TouchLayout.RowsStart : 60f, 120f, IsNarrow ? 280f : 400f, 440f, theme.Panel * 0.6f);
         DrawPreview(renderer, preview);
 
         _menu.Draw(renderer);
 
         var stats = Text.Format("shop.progress", OwnedCount(), ShopCatalog.All.Count, Services.Shop.TotalEarned);
-        renderer.DrawWrapped(renderer.UiFont, stats, 260f, 572f, 380f, theme.TextDim, 0.55f);
+        renderer.DrawWrapped(renderer.UiFont, stats, PreviewCenter, 572f, IsNarrow ? 280f : 380f, theme.TextDim, 0.55f);
 
         if (_messageTimer > 0f && _message is not null)
         {
-            renderer.DrawText(renderer.UiFont, _message, new Vector2(860f, 612f), _messageColor * MathF.Min(1f, _messageTimer * 2f), TextAlign.Center, 0.75f);
+            renderer.DrawText(renderer.UiFont, _message, new Vector2(ListCenter, 612f), _messageColor * MathF.Min(1f, _messageTimer * 2f), TextAlign.Center, 0.75f);
         }
 
         ScreenDrawing.DrawFooter(renderer, Text.Get("shop.hint"));
     }
 
+    /// <summary>With a finger, the preview and the list leave both sides to the buttons.</summary>
+    private bool IsNarrow => Input.UsingTouch;
+
+    private float PreviewCenter => IsNarrow ? TouchLayout.RowsStart + 140f : 260f;
+
+    private float ListCenter => IsNarrow ? TouchLayout.RowsStart + TouchLayout.MenuRoom - 280f : 860f;
+
     /// <summary>A big Seiji-Man running on the spot, wearing the previewed look.</summary>
     private void DrawPreview(Renderer renderer, Outfit look)
     {
-        const float scale = 6.5f;
-        var center = new Vector2(260f, 345f);
+        var scale = IsNarrow ? 4.5f : 6.5f;
+        var center = new Vector2(PreviewCenter, 345f);
         PoliticianArt.Draw(renderer, center, Direction.Right, look, _time * 0.6f, isMoving: true, 1f, scale);
         if (look.Trail != Trail.None)
         {
             for (var i = 0; i < 4; i++)
             {
                 var drift = (_time * 0.5f + i * 0.25f) % 1f;
-                var at = center + new Vector2(-95f - drift * 80f, 60f - i * 32f);
+                var at = center + new Vector2(-95f - drift * 80f, 60f - i * 32f) * (scale / 6.5f);
                 RunEffects.DrawTrailPiece(renderer, look.Trail, at, i, _time, 2.2f, 1f - drift);
             }
         }
@@ -99,7 +106,7 @@ public sealed class ShopScene : Scene
         _shelfItems.Clear();
         _shelfItems.AddRange(ShopCatalog.InCategory(_category));
 
-        var menu = new Menu { CenterX = 860f, Top = 110f, Width = 700f, RowHeight = 44f, TextScale = 0.82f, OnBack = GoBack }
+        var menu = new Menu { CenterX = ListCenter, Top = 110f, Width = IsNarrow ? 560f : 700f, RowHeight = 44f, TextScale = IsNarrow ? 0.7f : 0.82f, OnBack = GoBack }
             .Add(new ChoiceItem<ShopCategory>(
                 () => Text.Get("shop.shelf"),
                 Enum.GetValues<ShopCategory>(),

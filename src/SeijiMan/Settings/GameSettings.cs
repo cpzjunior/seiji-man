@@ -15,6 +15,9 @@ public enum ControlScheme
 
     /// <summary>Left stick or D-pad.</summary>
     Gamepad,
+
+    /// <summary>Swipe anywhere; he keeps running that way.</summary>
+    Touch,
 }
 
 /// <summary>Color scheme of the menus and the HUD. The actual colors live in <c>Rendering/Themes.cs</c>.</summary>

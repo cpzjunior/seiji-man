@@ -27,7 +27,11 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     ("menu.shop", "Shop", "Loja", "Tienda", "Negozio", "Laden"),
     ("menu.options", "Options", "Opções", "Opciones", "Opzioni", "Optionen"),
     ("menu.quit", "Quit", "Sair", "Salir", "Esci", "Beenden"),
+    ("quit.confirm", "Quit the game?", "Sair do jogo?", "¿Salir del juego?", "Uscire dal gioco?", "Spiel beenden?"),
+    ("quit.yes", "Yes, quit", "Sim, sair", "Sí, salir", "Sì, esci", "Ja, beenden"),
+    ("quit.no", "Cancel", "Cancelar", "Cancelar", "Annulla", "Abbrechen"),
     ("menu.hint", "Arrows: navigate  ·  Enter: select  ·  Esc: back", "Setas: navegar  ·  Enter: escolher  ·  Esc: voltar", "Flechas: navegar  ·  Enter: elegir  ·  Esc: volver", "Frecce: naviga  ·  Invio: scegli  ·  Esc: indietro", "Pfeile: wählen  ·  Enter: bestätigen  ·  Esc: zurück"),
+    ("menu.hint.touch", "Tap: select  ·  Tap again or OK: confirm", "Toque: selecionar  ·  Toque de novo ou OK: confirmar", "Toque: seleccionar  ·  Otro toque u OK: confirmar", "Tocco: seleziona  ·  Altro tocco o OK: conferma", "Tippen: auswählen  ·  Nochmal oder OK: bestätigen"),
 
     // Options.
     ("options.title", "Options", "Opções", "Opciones", "Opzioni", "Optionen"),
@@ -52,10 +56,12 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     ("control.keyboard", "Keyboard", "Teclado", "Teclado", "Tastiera", "Tastatur"),
     ("control.mouse", "Mouse", "Mouse", "Ratón", "Mouse", "Maus"),
     ("control.gamepad", "Gamepad", "Controle", "Mando", "Gamepad", "Gamepad"),
+    ("control.touch", "Touch", "Toque", "Táctil", "Tocco", "Touch"),
     ("control.disconnected", "{0} (not connected)", "{0} (desconectado)", "{0} (desconectado)", "{0} (non collegato)", "{0} (nicht verbunden)"),
     ("control.keyboard.help", "Arrows or WASD: run  ·  Esc or P: pause", "Setas ou WASD: correr  ·  Esc ou P: pausa", "Flechas o WASD: correr  ·  Esc o P: pausa", "Frecce o WASD: corri  ·  Esc o P: pausa", "Pfeile oder WASD: laufen  ·  Esc oder P: Pause"),
     ("control.mouse.help", "Seiji-Man follows the mouse  ·  Esc or P: pause", "Seiji-Man segue o mouse  ·  Esc ou P: pausa", "Seiji-Man sigue al ratón  ·  Esc o P: pausa", "Seiji-Man segue il mouse  ·  Esc o P: pausa", "Seiji-Man folgt der Maus  ·  Esc oder P: Pause"),
     ("control.gamepad.help", "Left stick or D-pad: run  ·  Start: pause", "Analógico ou direcional: correr  ·  Start: pausa", "Stick izquierdo o cruceta: correr  ·  Start: pausa", "Levetta sinistra o croce: corri  ·  Start: pausa", "Linker Stick oder Steuerkreuz: laufen  ·  Start: Pause"),
+    ("control.touch.help", "Swipe anywhere: he keeps running that way", "Deslize o dedo em qualquer lugar: ele segue correndo para lá", "Desliza el dedo donde quieras: sigue corriendo hacia allí", "Scorri il dito ovunque: continua a correre da quella parte", "Irgendwo wischen: Er läuft in diese Richtung weiter"),
 
     // Screenshot and video capture (F2, F3).
     ("capture.screenshotSaved", "Screenshot saved", "Captura de tela salva", "Captura guardada", "Screenshot salvato", "Screenshot gespeichert"),

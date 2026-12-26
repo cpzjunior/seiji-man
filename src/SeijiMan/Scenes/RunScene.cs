@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SeijiMan.Audio;
@@ -182,11 +183,9 @@ public sealed class RunScene : Scene
             return;
         }
 
-        if (Input.Pause && _run.Phase != RunPhase.Over)
+        if ((Input.Pause || PauseButtonTapped()) && _run.Phase != RunPhase.Over)
         {
-            _paused = true;
-            _pauseMenu.Select(0);
-            Services.Audio.Play(SoundCue.MenuBack);
+            Pause();
             return;
         }
 
@@ -229,7 +228,8 @@ public sealed class RunScene : Scene
         }
 
         _effects.DrawTexts(renderer);
-        RunHud.Draw(renderer, Text, _run, _setup, Services.PlayerLook, _time);
+        RunHud.Draw(renderer, Text, _run, _setup, Services.PlayerLook, _time, hasPauseButton: ShowsTouchControls);
+        DrawTouchControls(renderer);
         DrawCenterMessages(renderer);
 
         if (GameInfo.IsDebugBuild)
@@ -249,6 +249,45 @@ public sealed class RunScene : Scene
             _pauseMenu.Draw(renderer);
             ScreenDrawing.DrawFooter(renderer, Text.Get(ControlSchemes.HelpKey(Services.Settings.Control)));
         }
+    }
+
+    /// <summary>Opens the pause menu, unless the run is over or already paused.</summary>
+    public void Pause()
+    {
+        if (_paused || _run.Phase == RunPhase.Over)
+        {
+            return;
+        }
+
+        _paused = true;
+        _pauseMenu.Select(0);
+        Services.Audio.Play(SoundCue.MenuBack);
+    }
+
+    /// <summary>True if the touch controls are on the screen.</summary>
+    private bool ShowsTouchControls => Services.Settings.Control == ControlScheme.Touch || Input.UsingTouch;
+
+    /// <summary>True on the frame a finger taps the pause button.</summary>
+    private bool PauseButtonTapped() => Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position));
+
+    /// <summary>The pause button and, only while a finger is down, the stick: the maze needs all the room.</summary>
+    private void DrawTouchControls(Renderer renderer)
+    {
+        if (!ShowsTouchControls)
+        {
+            return;
+        }
+
+        if (!_paused && _controller is TouchPlayerController { Stick: { IsHeld: true } stick })
+        {
+            renderer.DrawRing(stick.Center, TouchStick.Radius, 4f, Color.White * 0.25f);
+            renderer.FillCircle(stick.Finger, 24f, Color.White * 0.25f);
+        }
+
+        var theme = renderer.Theme;
+        renderer.FillCircle(TouchLayout.Pause, TouchLayout.PauseRadius, theme.Line);
+        renderer.FillRect(TouchLayout.Pause.X - 10f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
+        renderer.FillRect(TouchLayout.Pause.X + 3f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
     }
 
     private static float AngleOf(Chaser chaser) => Geometry.AngleOf(Directions.VectorOf(chaser.Walker.Direction));

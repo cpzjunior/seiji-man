@@ -20,7 +20,8 @@ public static class RunHud
     /// <param name="setup">What is being played.</param>
     /// <param name="look">What Seiji-Man wears (for the lives).</param>
     /// <param name="time">Seconds, for blinking.</param>
-    public static void Draw(Renderer renderer, Localizer text, StageRun run, RunSetup setup, Outfit look, float time)
+    /// <param name="hasPauseButton">True if the corner belongs to the pause button.</param>
+    public static void Draw(Renderer renderer, Localizer text, StageRun run, RunSetup setup, Outfit look, float time, bool hasPauseButton)
     {
         var theme = renderer.Theme;
         var font = renderer.UiFont;
@@ -43,13 +44,14 @@ public static class RunHud
         renderer.DrawText(font, ScreenDrawing.Clock(run.ElapsedSeconds), new Vector2(835f, 10f), overPar ? theme.Bad : theme.Text, TextAlign.Center, 0.9f);
         renderer.DrawText(font, text.Format("hud.par", ScreenDrawing.Clock(run.Rules.ParSeconds)), new Vector2(835f, 46f), theme.TextDim, TextAlign.Center, 0.5f);
 
+        var right = hasPauseButton ? 1200f : 1260f;
         if (run.ImmunityLeft > 0f)
         {
-            DrawImmunity(renderer, text, run, time);
+            DrawImmunity(renderer, text, run, time, right);
         }
         else
         {
-            DrawLives(renderer, text, run, look);
+            DrawLives(renderer, text, run, look, right);
         }
     }
 
@@ -76,25 +78,25 @@ public static class RunHud
         }
     }
 
-    private static void DrawLives(Renderer renderer, Localizer text, StageRun run, Outfit look)
+    private static void DrawLives(Renderer renderer, Localizer text, StageRun run, Outfit look, float right)
     {
-        renderer.DrawText(renderer.UiFont, text.Get("hud.lives"), new Vector2(1260f, 10f), renderer.Theme.TextDim, TextAlign.Right, 0.5f);
+        renderer.DrawText(renderer.UiFont, text.Get("hud.lives"), new Vector2(right, 10f), renderer.Theme.TextDim, TextAlign.Right, 0.5f);
         for (var i = 0; i < run.LivesLeft; i++)
         {
-            PoliticianArt.DrawPortrait(renderer, new Vector2(1246f - i * 30f, 52f), look, 1.15f);
+            PoliticianArt.DrawPortrait(renderer, new Vector2(right - 14f - i * 30f, 52f), look, 1.15f);
         }
     }
 
-    private static void DrawImmunity(Renderer renderer, Localizer text, StageRun run, float time)
+    private static void DrawImmunity(Renderer renderer, Localizer text, StageRun run, float time, float right)
     {
         var theme = renderer.Theme;
-        const float width = 330f;
+        const float width = 290f;
         var ending = run.ImmunityLeft < 1.8f && time * 8f % 2f < 1f;
         var name = text.Get("hud.immunity");
         var scale = MathF.Min(0.6f, width / renderer.MeasureWidth(renderer.UiFont, name));
-        renderer.DrawText(renderer.UiFont, name, new Vector2(1260f, 12f), theme.Accent, TextAlign.Right, scale);
-        renderer.FillRect(1260f - width, 46f, width, 16f, theme.Line);
+        renderer.DrawText(renderer.UiFont, name, new Vector2(right, 12f), theme.Accent, TextAlign.Right, scale);
+        renderer.FillRect(right - width, 46f, width, 16f, theme.Line);
         var left = Math.Clamp(run.ImmunityLeft / run.Rules.ImmunitySeconds, 0f, 1f);
-        renderer.FillRect(1260f - width * left, 46f, width * left, 16f, ending ? theme.Bad : theme.Accent);
+        renderer.FillRect(right - width * left, 46f, width * left, 16f, ending ? theme.Bad : theme.Accent);
     }
 }

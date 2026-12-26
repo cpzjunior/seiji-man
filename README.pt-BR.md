@@ -70,8 +70,16 @@ Clique em uma imagem para abrir o vídeo.
 
 ## Requisitos
 
-- [SDK do .NET 10](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/SeijiMan` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/SeijiMan.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/SeijiMan.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Executar
 
@@ -85,14 +93,14 @@ A primeira compilação restaura as ferramentas de conteúdo do MonoGame
 
 ## Como jogar
 
-| | Teclado | Mouse | Controle |
-|---|---|---|---|
-| Correr | Setas ou WASD | Seiji-Man segue o cursor | Analógico esquerdo ou direcional |
-| Menus | Setas, Enter, Esc | Passar, clicar, roda | Direcional, A, B |
-| Pausa | Esc ou P | — | Start |
-| Tela cheia | F11 ou Alt+Enter | — | — |
-| Captura de tela | F2 | — | — |
-| Gravar vídeo (precisa do ffmpeg) | F3 | — | — |
+| | Teclado | Mouse | Controle | Toque |
+|---|---|---|---|---|
+| Correr | Setas ou WASD | Seiji-Man segue o cursor | Analógico esquerdo ou direcional | Deslize o dedo em qualquer lugar |
+| Menus | Setas, Enter, Esc | Passar, clicar, roda | Direcional, A, B | Botões na tela, ou dois toques na linha |
+| Pausa | Esc ou P | — | Start | Botão no canto |
+| Tela cheia | F11 ou Alt+Enter | — | — | — |
+| Captura de tela | F2 | — | — | — |
+| Gravar vídeo (precisa do ffmpeg) | F3 | — | — | — |
 
 Você pode apertar a direção antes da esquina: a curva acontece na próxima abertura. A última
 moeda encerra a fase, então apague as provas antes.

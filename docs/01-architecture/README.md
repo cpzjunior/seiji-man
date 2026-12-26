@@ -23,6 +23,7 @@ and MonoGame is the web framework: useful, replaceable and kept outside.
 | `Scenes/` | One class per screen; connects everything | All |
 | `Rendering/` | Primitives, art, light, capture | Core, MonoGame |
 | `Input/` | Devices turned into commands | Core, MonoGame |
+| `Platform/` | What changes between desktop, browser and Android | MonoGame |
 | `Audio/` | Synthesizer and playback | MonoGame |
 | `UI/`, `Localization/`, `Settings/` | Menus, texts, saved preferences | Core |
 
@@ -36,7 +37,7 @@ simulated to balance the game ([chapter 4](../04-stages-and-shop/README.md#balan
 | Composition root | `SeijiManGame.LoadContent` | Services are created once, in one readable place |
 | State machine | `SceneManager` | One active screen; switches wait for the next update |
 | Observer | `Core/Events/EventBus.cs` | The run says "a bag was collected"; sound and particles react |
-| Strategy | `IPlayerController` | Keyboard, mouse, gamepad and bot are interchangeable |
+| Strategy | `IPlayerController` | Keyboard, mouse, gamepad, touch and bot are interchangeable |
 | Command | `RunCommand` | Controllers ask; `StageRun` decides |
 | Data over code | `StageCatalog`, `ChaserCatalog`, `ShopCatalog` | A new variant is a new entry, not a new `if` |
 
@@ -58,6 +59,25 @@ and dispose in `Exit`; forgetting the second half would keep dead screens reacti
 `RunRules` is an immutable record with every number of the game. A stage is
 `RunRules.Default with { ImmunitySeconds = 4.5f, ... }`, and quick play changes the same record
 again. Nobody can alter the rules in the middle of a run by accident.
+
+## One game, several platforms
+
+`Platform/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit, whether it runs in a window, which controls exist.
+Scenes ask it questions ("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/SeijiMan` | `DesktopPlatform` | Files | — |
+| `src/SeijiMan.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/SeijiMan.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+Touch follows the same idea: `TouchStick` turns a finger into a direction and knows nothing about mazes. Its
+center is wherever the finger lands, so it works both as a swipe and as a stick that is held. The rules
+already keep the last wish until a corner, so a swipe can end long before the turn.
 
 ## Coordinate systems
 

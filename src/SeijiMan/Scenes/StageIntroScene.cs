@@ -131,7 +131,8 @@ public sealed class StageIntroScene : Scene
     /// <summary>The four things lying in the corridors, each with its icon and what it does.</summary>
     private void DrawItemLegend(Renderer renderer)
     {
-        const float columnWidth = 245f;
+        // With a finger, the buttons of the menu stand at both ends of the legend.
+        var columnWidth = Input.UsingTouch ? 222f : 245f;
         var kinds = Enum.GetValues<PickupKind>();
         var left = 640f - columnWidth * kinds.Length / 2f;
         for (var i = 0; i < kinds.Length; i++)
@@ -139,7 +140,7 @@ public sealed class StageIntroScene : Scene
             var x = left + i * columnWidth;
             PickupArt.Draw(renderer, kinds[i], new Vector2(x + 22f, 494f), 0f, 1.3f);
             renderer.DrawText(renderer.UiFont, Text.Get($"pickup.{kinds[i]}"), new Vector2(x + 46f, 470f), renderer.Theme.Text, TextAlign.Left, 0.5f);
-            renderer.DrawWrapped(renderer.UiFont, Text.Get($"pickup.{kinds[i]}.help"), x + 46f + 95f, 492f, 190f, renderer.Theme.TextDim, 0.42f);
+            renderer.DrawWrapped(renderer.UiFont, Text.Get($"pickup.{kinds[i]}.help"), x + 46f + (columnWidth - 55f) / 2f, 492f, columnWidth - 55f, renderer.Theme.TextDim, 0.42f);
         }
     }
 
